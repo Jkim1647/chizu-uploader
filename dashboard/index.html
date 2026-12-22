@@ -21,7 +21,11 @@
   --s-tiktok: #00b894;
   --s-facebook: #f2a600;
   --s-threads: #ee7fac;
+  --s-bluesky: #008a17;
+  --s-dailymotion: #6a4ce2;
   --warn: #8a5a00;
+  --c-rev: #257de0;
+  --c-cost: #f47230;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) .viz-root {
@@ -38,7 +42,11 @@
     --s-tiktok: #00a888;
     --s-facebook: #d28e05;
     --s-threads: #e24d8b;
+    --s-bluesky: #0aac23;
+    --s-dailymotion: #9887ef;
     --warn: #fbb315;
+    --c-rev: #338ced;
+    --c-cost: #e76624;
   }
 }
 * { box-sizing: border-box; }
@@ -91,6 +99,23 @@ a:hover { text-decoration: underline; }
   <div class="sub" id="when"></div>
   <div id="alerts"></div>
   <div class="kpis" id="kpis"></div>
+  <div class="card" style="margin-top:16px"><h2>수익 목표</h2><div id="goals"></div>
+    <div class="note">단가는 3자 추정(accounts/chizu_kitten.yaml goals.rpm_usd). 수익 프로그램 가입 전에는 실제 수익 0. 근거: docs/research/2026-12-22-revenue-targets.md</div></div>
+  <div class="card"><h2>비용 · 수익 (실적 + 예측)</h2>
+    <div class="ctrls"><div class="seg" id="segS" role="group" aria-label="시나리오">
+      <button data-v="low">하</button><button data-v="mid" aria-pressed="true">중</button><button data-v="high">상</button></div>
+      <div class="seg" id="segR" role="group" aria-label="기간">
+      <button data-v="6">6개월</button><button data-v="13" aria-pressed="true">13개월</button></div></div>
+    <div class="kpis" id="mkpis" style="margin-top:0;margin-bottom:12px"></div>
+    <div class="legend"><span><span class="sw" style="background:var(--c-cost)"></span>비용 실적</span>
+      <span><span class="sw" style="background:var(--c-cost);opacity:.4"></span>비용 예측</span>
+      <span><span class="sw" style="background:var(--c-rev);opacity:.4"></span>수익 예측</span>
+      <span class="muted">┆ 세로 점선 = 정산 시작 목표일</span></div>
+    <div id="money"></div>
+    <h2 style="margin-top:18px">일별 실제 비용 (최근 30일)</h2><div id="dcost"></div>
+    <div class="note" id="mnote"></div></div>
+  <div class="card"><h2>실험: 유튜브 전용 15초 하이라이트</h2><div id="exp"></div>
+    <div class="note" id="expnote"></div></div>
   <div class="grid2" style="margin-top:16px">
     <div class="card"><h2>플랫폼별 조회수</h2><div id="bars"></div></div>
     <div class="card"><h2>조회수 추이 (누적)</h2><div id="legend" class="legend"></div><div id="lines"></div></div>
@@ -107,13 +132,13 @@ a:hover { text-decoration: underline; }
     <div class="note">칸: 조회수 · 좋아요 · 댓글. 숫자를 누르면 해당 게시물로 이동.</div></div>
   <div class="card scroll"><h2>자동 제작</h2><div id="prod"></div></div>
   <div class="card"><h2>수집 상태</h2><div id="status"></div>
-    <div class="note">클라우드 예약 작업이 2시간마다 제작·게시·수집(컴퓨터 꺼져 있어도 됨). 이 화면은 30분마다 새로고침. Instagram·TikTok 수치는 Zernio 동기화(약 90분) 기준.</div></div>
+    <div class="note">클라우드 예약 작업이 2시간마다 수집, 6시간마다 68초 한 편 제작·게시(컴퓨터 꺼져 있어도 됨). 이 화면은 30분마다 새로고침. Instagram·TikTok 수치는 Zernio 동기화(약 90분) 기준.</div></div>
 </div>
 </div>
 <div id="tip"></div>
 <script>
-const DATA = {"snapshots": [{"at": "2026-12-22T11:37:29+09:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 3, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 2, "likes": 0, "comments": 0}}, "error": null, "channel_views": 0, "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": 0, "posts": {"chizu-ep001": {"views": 120, "likes": 1, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 111, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": 1, "posts": {}, "error": null, "total_likes": 3, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": 0, "posts": {"chizu-ep001": {"views": 0, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0}}, "error": null, "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 2, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://kr.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}, {"at": "2026-12-22T11:39:06+09:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 3, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 2, "likes": 0, "comments": 0}}, "error": null, "channel_views": 0, "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": 0, "posts": {"chizu-ep001": {"views": 120, "likes": 1, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 111, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": 1, "posts": {}, "error": null, "total_likes": 3, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": 0, "posts": {"chizu-ep001": {"views": 0, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0}}, "error": null, "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 2, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://kr.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}, {"at": "2026-12-22T11:44:37+09:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 4, "likes": 1, "comments": 0}, "chizu-ep002": {"views": 3, "likes": 1, "comments": 0}}, "error": null, "channel_views": 0, "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": 0, "posts": {"chizu-ep001": {"views": 120, "likes": 1, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 111, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": 1, "posts": {}, "error": null, "total_likes": 3, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": 0, "posts": {"chizu-ep001": {"views": 0, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0}}, "error": null, "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 2, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://kr.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}, {"at": "2026-12-22T04:03:59+00:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 4, "likes": 1, "comments": 0}, "chizu-ep002": {"views": 3, "likes": 1, "comments": 0}}, "error": null, "channel_views": 0, "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": 0, "posts": {"chizu-ep001": {"views": 120, "likes": 1, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 111, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": 1, "posts": {}, "error": null, "total_likes": 3, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": 0, "posts": {"chizu-ep001": {"views": 0, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0}}, "error": null, "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 6, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 4, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://kr.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}], "names": {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok", "facebook": "Facebook", "threads": "Threads", "x": "X", "pinterest": "Pinterest"}, "order": ["youtube", "instagram", "tiktok", "facebook", "threads", "x", "pinterest"], "alerts": [], "production": {"episodes": [{"ep": "chizu-ep001", "cloud": false, "status": "done", "at": null, "usd": 4.57, "platforms": 6}, {"ep": "chizu-ep002", "cloud": false, "status": "done", "at": null, "usd": 3.59, "platforms": 6}, {"ep": "kkomadol-ep001", "cloud": false, "status": "local", "at": null, "usd": 3.59, "platforms": 0}, {"ep": "kongdol-ep001", "cloud": false, "status": "local", "at": null, "usd": 0.0, "platforms": 0}, {"ep": "mandu-ep001", "cloud": false, "status": "local", "at": null, "usd": 2.23, "platforms": 0}], "total_usd": 17.57}};
-const PLOTTED = ["youtube", "instagram", "tiktok", "facebook", "threads"];
+const DATA = {"snapshots": [{"at": "2026-12-22T11:37:29+09:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 3, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 2, "likes": 0, "comments": 0}}, "error": null, "channel_views": 0, "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": 0, "posts": {"chizu-ep001": {"views": 120, "likes": 1, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 111, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": 1, "posts": {}, "error": null, "total_likes": 3, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": 0, "posts": {"chizu-ep001": {"views": 0, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0}}, "error": null, "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 2, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://kr.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}, {"at": "2026-12-22T11:39:06+09:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 3, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 2, "likes": 0, "comments": 0}}, "error": null, "channel_views": 0, "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": 0, "posts": {"chizu-ep001": {"views": 120, "likes": 1, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 111, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": 1, "posts": {}, "error": null, "total_likes": 3, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": 0, "posts": {"chizu-ep001": {"views": 0, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0}}, "error": null, "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 2, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://kr.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}, {"at": "2026-12-22T11:44:37+09:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 4, "likes": 1, "comments": 0}, "chizu-ep002": {"views": 3, "likes": 1, "comments": 0}}, "error": null, "channel_views": 0, "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": 0, "posts": {"chizu-ep001": {"views": 120, "likes": 1, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 111, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": 1, "posts": {}, "error": null, "total_likes": 3, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": 0, "posts": {"chizu-ep001": {"views": 0, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0}}, "error": null, "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 2, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://kr.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}, {"at": "2026-12-22T04:03:59+00:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 4, "likes": 1, "comments": 0}, "chizu-ep002": {"views": 3, "likes": 1, "comments": 0}}, "error": null, "channel_views": 0, "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": 0, "posts": {"chizu-ep001": {"views": 120, "likes": 1, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 111, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": 1, "posts": {}, "error": null, "total_likes": 3, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": 0, "posts": {"chizu-ep001": {"views": 0, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0}}, "error": null, "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 6, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 4, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://kr.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}, {"at": "2026-12-22T13:17:02+09:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 4, "likes": 1, "comments": 0}, "chizu-ep002": {"views": 3, "likes": 1, "comments": 0}}, "error": null, "channel_views": 0, "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": 0, "posts": {"chizu-ep001": {"views": 120, "likes": 1, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 111, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": 1, "posts": {}, "error": null, "total_likes": 3, "synced": "2026-12-22T02:36:45.765Z", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": 0, "posts": {"chizu-ep001": {"views": 0, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0}}, "error": null, "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 6, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 4, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "bluesky": {"url": null, "followers": null, "posts": {}, "error": "계정 연결 전", "links": {}}, "dailymotion": {"url": null, "followers": null, "posts": {}, "error": "계정 연결 전", "links": {}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://kr.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}, {"at": "2026-12-22T14:39:33+09:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 5, "likes": 1, "comments": 0}, "chizu-ep002": {"views": 4, "likes": 1, "comments": 0}}, "error": null, "channel_views": 0, "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": 0, "posts": {"chizu-ep001": {"views": 181, "likes": 1, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 128, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "synced": "2026-12-22T04:32:48.755Z", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": 1, "posts": {}, "error": null, "total_likes": 3, "synced": "2026-12-22T04:32:48.755Z", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": 0, "posts": {"chizu-ep001": {"views": 0, "likes": 0, "comments": 0}, "chizu-ep002": {"views": 0, "likes": 0, "comments": 0}}, "error": null, "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": 0, "posts": {"chizu-ep001": {"views": 6, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": 4, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "bluesky": {"url": null, "followers": 0, "posts": {"chizu-ep001": {"views": null, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": null, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://bsky.app/profile/chizu-kitten.bsky.social/post/3n5aaugg6uv23", "chizu-ep002": "https://bsky.app/profile/chizu-kitten.bsky.social/post/3n5aavcqu6m2f"}}, "dailymotion": {"url": "https://www.dailymotion.com/chizukitten", "followers": null, "posts": {"chizu-ep001": {"views": null, "likes": null, "comments": null, "shares": null}, "chizu-ep002": {"views": null, "likes": null, "comments": null, "shares": null}}, "error": null, "links": {"chizu-ep001": "https://www.dailymotion.com/video/xc7e5u2", "chizu-ep002": "https://www.dailymotion.com/video/xc7e5vy"}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://www.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}, {"at": "2026-12-22T05:59:54+00:00", "accounts": {"chizu_kitten": {"name": "아기 고양이 코믹 응징 시리즈", "platforms": {"youtube": {"url": "https://www.youtube.com/@chizu_kitten", "followers": null, "posts": {}, "error": "YouTube 토큰 없음", "links": {"chizu-ep001": "https://youtube.com/shorts/_0QI4etXfzM", "chizu-ep002": "https://youtube.com/shorts/M1aSH95ReYg"}}, "instagram": {"url": "https://www.instagram.com/chizu_kitten/", "followers": null, "posts": {}, "error": "Zernio instagram 연결 정보 없음", "links": {"chizu-ep001": "https://www.instagram.com/reel/DhOwH6GSldb/", "chizu-ep002": "https://www.instagram.com/reel/DhOwQ4ESjQl/"}}, "tiktok": {"url": "https://www.tiktok.com/@chizu_kitten", "followers": null, "posts": {}, "error": "Zernio tiktok 연결 정보 없음", "links": {"chizu-ep001": "https://www.tiktok.com/@chizu_kitten/video/7721925651678154002", "chizu-ep002": "https://www.tiktok.com/@chizu_kitten/video/7721925948160920853"}}, "facebook": {"url": "https://www.facebook.com/profile.php?id=61597987286645", "followers": null, "posts": {}, "error": "페이스북 페이지 토큰 없음", "links": {"chizu-ep001": "https://www.facebook.com/reel/1677546124049816/", "chizu-ep002": "https://www.facebook.com/reel/1659363122884888/"}}, "threads": {"url": "https://www.threads.com/@chizu_kitten", "followers": null, "posts": {}, "error": "threads 토큰 없음 → `python pipeline/publishers/threads.py setup chizu_kitten`", "links": {"chizu-ep001": "https://www.threads.com/@chizu_kitten/post/DhO9rDdgzBP", "chizu-ep002": "https://www.threads.com/@chizu_kitten/post/DhO94p5BTSm"}}, "bluesky": {"url": null, "followers": 0, "posts": {"chizu-ep001": {"views": null, "likes": 0, "comments": 0, "shares": 0}, "chizu-ep002": {"views": null, "likes": 0, "comments": 0, "shares": 0}}, "error": null, "links": {"chizu-ep001": "https://bsky.app/profile/chizu-kitten.bsky.social/post/3n5aaugg6uv23", "chizu-ep002": "https://bsky.app/profile/chizu-kitten.bsky.social/post/3n5aavcqu6m2f"}}, "dailymotion": {"url": "https://www.dailymotion.com/chizukitten", "followers": null, "posts": {}, "error": "DM_API_KEY / DM_API_SECRET 없음 (.env)", "links": {"chizu-ep001": "https://www.dailymotion.com/video/xc7e5u2", "chizu-ep002": "https://www.dailymotion.com/video/xc7e5vy"}}, "x": {"url": "https://x.com/chizu_kitten", "followers": null, "posts": {}, "error": "수집 안 함 (공식 API 유료)", "links": {"chizu-ep001": "https://x.com/chizu_kitten/status/2135200025714295295", "chizu-ep002": "https://x.com/chizu_kitten/status/2135200458621018154"}}, "pinterest": {"url": "https://www.pinterest.com/chizu_kitten/", "followers": null, "posts": {}, "error": "아직 게시 안 함", "links": {}}}, "episodes": [{"ep": "chizu-ep001", "title": "[치즈] 츄르 먹는데 감히? | Never touch the churu"}, {"ep": "chizu-ep002", "title": "[치즈] 참치캔 먹는데 감히? | Never touch the tuna"}]}}}], "names": {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok", "facebook": "Facebook", "threads": "Threads", "bluesky": "Bluesky", "dailymotion": "Dailymotion", "x": "X", "pinterest": "Pinterest"}, "order": ["youtube", "instagram", "tiktok", "facebook", "threads", "bluesky", "dailymotion", "x", "pinterest"], "alerts": [{"id": "1db75981", "key": "SFF_SECRETS 환경 변수가 깨져 있음(base64 길이 오류, 붙", "msg": "SFF_SECRETS 환경 변수가 깨져 있음(base64 길이 오류, 붙여넣기 중 잘림 추정). 로컬에서 secrets_bundle.py copy 로 다시 복사해 환경 설정에 통째로 다시 붙여 넣기", "at": "2026-12-22T05:59:54+00:00"}], "production": {"episodes": [{"ep": "chizu-ep001", "cloud": false, "status": "done", "at": null, "usd": 4.57, "platforms": 8}, {"ep": "chizu-ep002", "cloud": false, "status": "done", "at": null, "usd": 3.59, "platforms": 8}, {"ep": "chizu-ep003", "cloud": true, "status": "producing", "at": "2026-12-22T14:50:23+09:00", "usd": 0.0, "platforms": 0}, {"ep": "kkomadol-ep001", "cloud": false, "status": "local", "at": null, "usd": 3.59, "platforms": 0}, {"ep": "kongdol-ep001", "cloud": false, "status": "local", "at": null, "usd": 0.0, "platforms": 0}, {"ep": "mandu-ep001", "cloud": false, "status": "local", "at": null, "usd": 2.23, "platforms": 0}], "total_usd": 17.57}, "goals": {"milestones": [{"id": "trial", "label": "1주 시험 판정", "by": "2026-12-29", "platform": "all", "views_per_ep": 1000, "note": "편당 평균 합산 조회 1,000 미만이면 포맷 재검토, 10,000 넘는 편이 하나라도 있으면 그 편을 기준으로 다음 회차 설계"}, {"id": "tiktok_crp", "label": "TikTok 크리에이터 리워드 신청", "by": "2027-02-28", "platform": "tiktok", "followers": 10000, "views": 100000, "days": 30, "cur_followers": null, "cur_views": 0, "pace": 0.0, "need_per_day": 3333.3}, {"id": "yt_ypp_shorts", "label": "YouTube 파트너(쇼츠 경로)", "by": "2027-06-30", "platform": "youtube", "followers": 1000, "views": 20000000, "days": 90, "note": "2027-02-01 이후 신규 기준. 그 전에 1,000만이면 기존 기준", "cur_followers": null, "cur_views": -5, "pace": -0.7, "need_per_day": 222222.3}, {"id": "yt_ypp_long", "label": "YouTube 파트너(롱폼 경로)", "by": "2027-12-31", "platform": "youtube", "followers": 1000, "watch_hours": 8000, "days": 365, "note": "모음 롱폼 시청시간. API 로 시청시간은 아직 안 모음 → 수동 확인", "cur_followers": null}, {"id": "review30", "label": "30일 판정", "by": "2027-01-21", "platform": "tiktok", "followers": 1000, "note": "TikTok 팔로워 1,000·편당 TikTok 평균 2,000회 둘 다 못 넘으면 하루 4편 → 1편", "cur_followers": null}, {"id": "breakeven", "label": "손익분기 (월 예상 수익 ≥ 월 fal 비용)", "by": "2027-06-30", "platform": "all"}], "cost30": 17.57, "views30": {"tiktok": 0, "youtube": -5}, "potential30": -0.0, "costs_daily": [{"day": "2026-12-21", "usd": 13.98, "eps": {"mandu-ep001": 2.23, "mandu-ep001v2": 3.44, "kkomadol-ep001": 3.59, "casting-001": 0.15, "chizu-ep001": 4.57}}, {"day": "2026-12-22", "usd": 3.59, "eps": {"chizu-ep002": 3.59}}], "views_daily": [{"day": "2026-12-22", "tiktok": 0, "youtube": 0}], "projection": {"episodes_per_day": 4, "usd_per_episode": 10, "horizon": "2027-12-31", "eligible_from": {"tiktok": "2027-02-28", "youtube_shorts": "2027-06-30", "youtube_long": "2027-06-30"}, "scenarios": {"low": {"label": "하", "tiktok": 5000, "youtube_shorts": 10000, "long_monthly": 20000}, "mid": {"label": "중", "tiktok": 20000, "youtube_shorts": 50000, "long_monthly": 100000}, "high": {"label": "상", "tiktok": 100000, "youtube_shorts": 200000, "long_monthly": 500000}}}, "rpm": {"tiktok": 0.4, "youtube_shorts": 0.08, "youtube_long": 1.5}, "today": "2026-12-22", "note": "예상 수익은 수익 프로그램 가입 전이라 실제 0. '가입했다면' 받을 금액 (3자 추정 단가)"}, "experiment": {"cfg": {"enabled": true, "sec": 15, "started": "2026-12-22", "review_on": "2027-01-05", "until": "2027-01-19", "rule": "판정일에 하이라이트 조회 중앙값이 같은 기간 본편 YouTube 조회 중앙값의 2배 이상이고, 실험군 본편 조회 중앙값이 대조군의 80% 이상이면 유지. 아니면 끈다. 실험군 5편 미만이면 1주 연기.", "per_day": 2}, "eps": []}};
+const PLOTTED = ["youtube", "instagram", "tiktok", "facebook", "threads", "bluesky", "dailymotion"];
 const N = DATA.names;
 const fmt = v => v == null ? "—" : Number(v).toLocaleString("ko-KR");
 const css = n => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim();
@@ -344,6 +369,236 @@ document.getElementById("when").textContent = `마지막 수집 ${at.toLocaleStr
         <td>${lab[e.status] || esc(e.status)}</td><td>${e.platforms}</td><td>$${e.usd.toFixed(2)}</td></tr>`).join("") + `</table>`;
   }
   document.getElementById("prod").innerHTML = h;
+})();
+
+// 수익 목표
+(function () {
+  const g = DATA.goals || {};
+  const box = document.getElementById("goals");
+  if (!g.milestones) { box.innerHTML = `<div class="muted">목표 설정 없음</div>`; return; }
+  const f = n => (n == null ? "—" : Number(n).toLocaleString("ko-KR"));
+  const bar = (cur, goal) => {
+    const pct = goal ? Math.max(0, Math.min(100, (cur || 0) / goal * 100)) : 0;
+    const lab = pct > 0 && pct < 1 ? "<1" : pct.toFixed(0);
+    return `<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;border-radius:4px;background:var(--border)">` +
+      `<div style="width:${pct.toFixed(1)}%;height:8px;border-radius:4px;background:var(--text-primary)"></div></div>` +
+      `<span class="muted" style="min-width:40px;text-align:right">${lab}%</span></div>`;
+  };
+  let h = `<table><tr><th>목표</th><th>기한</th><th>팔로워</th><th>조회수</th><th>메모</th></tr>`;
+  for (const m of g.milestones) {
+    const fol = m.followers ? `${f(m.cur_followers)} / ${f(m.followers)}${bar(m.cur_followers, m.followers)}` : "—";
+    const vw = m.views ? `${f(m.cur_views)} / ${f(m.views)} (${m.days}일)${bar(m.cur_views, m.views)}` :
+      (m.watch_hours ? `시청시간 ${f(m.watch_hours)}시간 (수동 확인)` : (m.views_per_ep ? `편당 ${f(m.views_per_ep)}회` : "—"));
+    const pace = m.pace != null ? `<div class="muted" style="font-size:12px">최근 7일 하루 ${f(m.pace)}회 · 기한 맞추려면 하루 ${f(m.need_per_day)}회</div>` : "";
+    h += `<tr><td>${esc(m.label)}</td><td>${esc(m.by || "")}</td><td style="min-width:150px">${fol}</td>` +
+      `<td style="min-width:190px">${vw}${pace}</td><td class="muted" style="max-width:280px;white-space:normal;font-size:12px">${esc(m.note || "")}</td></tr>`;
+  }
+  const v = g.views30 || {};
+  h += `</table><div style="margin-top:10px">최근 30일: fal 비용 <b>$${(g.cost30 || 0).toFixed(2)}</b> · ` +
+    `수익 프로그램에 가입돼 있었다면 예상 수익 <b>$${(g.potential30 || 0).toFixed(2)}</b> ` +
+    `<span class="muted">(TikTok ${f(v.tiktok)}회, YouTube ${f(v.youtube)}회)</span></div>`;
+  box.innerHTML = h;
+})();
+
+// 비용 · 수익 (실적 + 예측)
+(function () {
+  const g = DATA.goals || {};
+  const pj = g.projection || {};
+  if (!pj.scenarios) { document.getElementById("money").innerHTML = `<div class="muted">예측 설정 없음</div>`; return; }
+  const rpm = g.rpm || {};
+  const today = g.today;
+  const costDay = Object.fromEntries((g.costs_daily || []).map(d => [d.day, d]));
+  const usd = v => "$" + Number(v).toLocaleString("en-US", {maximumFractionDigits: v < 100 ? 2 : 0});
+  const iso = d => d.toISOString().slice(0, 10);
+  const addDays = (s, n) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+  const first = (g.costs_daily && g.costs_daily.length ? g.costs_daily[0].day : today).slice(0, 7);
+  const el = pj.eligible_from || {};
+  let scen = "mid", range = 13;
+
+  function months() {
+    const out = [];
+    let [y, m] = first.split("-").map(Number);
+    for (let i = 0; i < range; i++) {
+      const key = `${y}-${String(m).padStart(2, "0")}`;
+      const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const row = {key, label: `${String(y).slice(2)}.${m}`, ca: 0, cp: 0, tt: 0, ys: 0, yl: 0, start: `${key}-01`, dim};
+      const sc = pj.scenarios[scen];
+      for (let d = 1; d <= dim; d++) {
+        const day = `${key}-${String(d).padStart(2, "0")}`;
+        if (day <= today) row.ca += (costDay[day] || {}).usd || 0;
+        else {
+          if (day > pj.horizon) continue;
+          row.cp += pj.episodes_per_day * pj.usd_per_episode;
+          if (el.tiktok && day >= el.tiktok) row.tt += sc.tiktok * pj.episodes_per_day * (rpm.tiktok || 0) / 1000;
+          if (el.youtube_shorts && day >= el.youtube_shorts) row.ys += sc.youtube_shorts * pj.episodes_per_day * (rpm.youtube_shorts || 0) / 1000;
+          if (el.youtube_long && day >= el.youtube_long) row.yl += sc.long_monthly / dim * (rpm.youtube_long || 0) / 1000;
+        }
+      }
+      row.cost = row.ca + row.cp; row.rev = row.tt + row.ys + row.yl; row.net = row.rev - row.cost;
+      out.push(row);
+      m++; if (m > 12) { m = 1; y++; }
+    }
+    return out;
+  }
+
+  function draw() {
+    const ms = months();
+    // KPI
+    const cur = ms.find(r => r.key === today.slice(0, 7)) || ms[0];
+    const be = ms.find(r => r.rev > 0 && r.rev >= r.cost);
+    const cum = ms.reduce((a, r) => a + r.net, 0);
+    let run = 0, beCum = null;
+    for (const r of ms) { run += r.net; if (beCum == null && run >= 0 && r.rev > 0) beCum = r; }
+    const k = (lab, val, sub) => `<div class="kpi"><div class="label">${lab}</div><div class="value" style="font-size:22px">${val}</div><div class="delta">${sub}</div></div>`;
+    document.getElementById("mkpis").innerHTML =
+      k("이번 달 비용", usd(cur.cost), `실적 ${usd(cur.ca)} + 예측 ${usd(cur.cp)}`) +
+      k("월 손익분기", be ? be.label.replace(".", "년 ") + "월" : "기간 안에 없음", be ? `그달 수익 ${usd(be.rev)} ≥ 비용 ${usd(be.cost)}` : "이 시나리오로는 적자 지속") +
+      k("누적 손익 (표시 기간)", (cum < 0 ? "−" : "+") + usd(Math.abs(cum)), beCum ? `누적 회수: ${beCum.label.replace(".", "년 ")}월` : "누적 회수 못 함") +
+      k("시나리오 편당 조회", fmt(pj.scenarios[scen].tiktok), `TikTok · 쇼츠 ${fmt(pj.scenarios[scen].youtube_shorts)}`);
+
+    // monthly grouped bars
+    const W = 1040, H = 284, L = 56, R = 10, T = 30, B = 30;
+    const iw = W - L - R, ih = H - T - B, bw = iw / ms.length;
+    const ymax = Math.max(10, ...ms.map(r => Math.max(r.cost, r.rev))) * 1.08;
+    const y = v => T + ih - v / ymax * ih;
+    const step = Math.pow(10, Math.floor(Math.log10(ymax / 4)));
+    const tick = [1, 2, 2.5, 5, 10].map(x => x * step).find(x => ymax / x <= 5);
+    const cc = css("--c-cost"), rc = css("--c-rev"), surf = css("--surface-1");
+    let sv = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="월별 비용과 수익 예측 막대">`;
+    for (let v = 0; v <= ymax; v += tick) sv += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">$${v.toLocaleString("en-US")}</text>`;
+    const bar = (x, w, v0, v1, fill, op) => {
+      if (v1 - v0 <= 0) return "";
+      const top = y(v1), h = y(v0) - y(v1);
+      return `<path d="M${x},${top + h} V${top + Math.min(4, h)} q0,-4 4,-4 H${x + w - 4} q4,0 4,4 V${top + h} Z" fill="${fill}" opacity="${op}" stroke="${surf}" stroke-width="1"/>`;
+    };
+    ms.forEach((r, i) => {
+      const x0 = L + i * bw, w = Math.min(28, (bw - 10) / 2);
+      const cx = x0 + bw / 2 - w - 1, rx = x0 + bw / 2 + 1;
+      sv += bar(cx, w, 0, r.ca, cc, 1) + bar(cx, w, r.ca, r.cost, cc, .4) + bar(rx, w, 0, r.rev, rc, .4);
+      sv += `<text x="${x0 + bw / 2}" y="${H - 10}" text-anchor="middle">${r.label}</text>`;
+      sv += `<rect class="hit" data-i="${i}" x="${x0}" y="${T}" width="${bw}" height="${ih}" fill="transparent"/>`;
+    });
+    // eligibility markers
+    const mark = (day, lab, row) => {
+      const i = ms.findIndex(r => r.key === day.slice(0, 7)); if (i < 0) return "";
+      const x = L + i * bw + (Number(day.slice(8)) - 1) / ms[i].dim * bw;
+      return `<line x1="${x}" x2="${x}" y1="${T}" y2="${T + ih}" stroke="var(--text-secondary)" stroke-dasharray="3 3"/><text x="${x + 4}" y="${T - 10}" class="lbl">${lab}</text>`;
+    };
+    if (el.tiktok) sv += mark(el.tiktok, "TikTok 정산 시작", 0);
+    if (el.youtube_shorts) sv += mark(el.youtube_shorts, "YouTube 파트너", 1);
+    sv += `</svg>`;
+    const box = document.getElementById("money");
+    box.innerHTML = sv;
+    box.querySelectorAll(".hit").forEach(h => {
+      h.addEventListener("mousemove", e => {
+        const r = ms[+h.dataset.i];
+        showTip(e, `<b>${r.label.replace(".", "년 ")}월</b> (${pj.scenarios[scen].label} 시나리오)<br>
+          <span class="sw" style="background:${cc}"></span>비용 ${usd(r.cost)} <span class="muted">(실적 ${usd(r.ca)} · 예측 ${usd(r.cp)})</span><br>
+          <span class="sw" style="background:${rc};opacity:.4"></span>수익 예측 ${usd(r.rev)}
+          <span class="muted">(TikTok ${usd(r.tt)} · 쇼츠 ${usd(r.ys)} · 롱폼 ${usd(r.yl)})</span><br>
+          <b>손익 ${(r.net < 0 ? "−" : "+") + usd(Math.abs(r.net))}</b>`);
+        h.setAttribute("fill", "color-mix(in srgb, var(--text-primary) 5%, transparent)");
+      });
+      h.addEventListener("mouseleave", () => { hideTip(); h.setAttribute("fill", "transparent"); });
+    });
+    document.getElementById("mnote").textContent =
+      `예측 가정: 하루 ${pj.episodes_per_day}편 × 편당 $${pj.usd_per_episode}. 수익은 목표 기한(정산 시작일)부터 시나리오 편당 조회가 유지된다고 보고 1,000회당 TikTok $${rpm.tiktok} · 쇼츠 $${rpm.youtube_shorts} · 롱폼 $${rpm.youtube_long}(3자 추정)로 계산. 실제 수익은 아직 0. 30일 판정에서 미달이면 하루 1편으로 줄어 비용 예측도 줄어든다.`;
+  }
+
+  // daily actual cost (last 30 days)
+  (function () {
+    const days = []; for (let i = 29; i >= 0; i--) days.push(addDays(today, -i));
+    const W = 1040, H = 150, L = 56, R = 10, T = 10, B = 24, iw = W - L - R, ih = H - T - B, bw = iw / days.length;
+    const plan = (pj.episodes_per_day || 0) * (pj.usd_per_episode || 0);
+    const vals = days.map(d => (costDay[d] || {}).usd || 0);
+    const ymax = Math.max(plan, ...vals, 5) * 1.12, y = v => T + ih - v / ymax * ih;
+    const cc = css("--c-cost");
+    let sv = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="일별 실제 비용 막대">`;
+    sv += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--grid)"/>`;
+    if (plan) sv += `<line x1="${L}" x2="${W - R}" y1="${y(plan)}" y2="${y(plan)}" stroke="var(--text-secondary)" stroke-dasharray="4 4"/><text x="${L - 6}" y="${y(plan) + 4}" text-anchor="end">$${plan}</text><text x="${W - R}" y="${y(plan) - 5}" text-anchor="end">계획 하루 $${plan}</text>`;
+    days.forEach((d, i) => {
+      const v = vals[i], x = L + i * bw + 2, w = Math.max(2, bw - 4);
+      if (v > 0) { const top = y(v), h = y(0) - top; sv += `<path d="M${x},${top + h} V${top + Math.min(4, h)} q0,-4 4,-4 H${x + w - 4} q4,0 4,4 V${top + h} Z" fill="${cc}"/>`; }
+      if (i % 5 === 4 || i === 29) sv += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${Number(d.slice(5, 7))}/${Number(d.slice(8))}</text>`;
+      sv += `<rect class="dh" data-d="${d}" x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}" fill="transparent"/>`;
+    });
+    sv += `</svg>`;
+    const box = document.getElementById("dcost"); box.innerHTML = sv;
+    box.querySelectorAll(".dh").forEach(h => {
+      h.addEventListener("mousemove", e => {
+        const c = costDay[h.dataset.d];
+        const eps = c ? Object.entries(c.eps).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${usd(v)}`).join("<br>") : "지출 없음";
+        showTip(e, `<b>${h.dataset.d}</b> · ${usd(c ? c.usd : 0)}<br><span class="muted">${eps}</span>`);
+        h.setAttribute("fill", "color-mix(in srgb, var(--text-primary) 5%, transparent)");
+      });
+      h.addEventListener("mouseleave", () => { hideTip(); h.setAttribute("fill", "transparent"); });
+    });
+  })();
+
+  const seg = (id, set) => document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    set(b.dataset.v); draw();
+  }));
+  seg("segS", v => { scen = v; });
+  seg("segR", v => { range = +v; });
+  draw();
+})();
+
+// 실험: 유튜브 15초 하이라이트
+(function () {
+  const X = DATA.experiment || {};
+  const box = document.getElementById("exp");
+  const c = X.cfg || {};
+  if (!c.started) { box.innerHTML = `<div class="muted">실험 없음</div>`; return; }
+  const last = DATA.snapshots[DATA.snapshots.length - 1];
+  const yp = (((last.accounts || {})[Object.keys(last.accounts || {})[0]] || {}).platforms || {}).youtube || {};
+  const pv = k => ((yp.posts || {})[k] || {}).views;
+  const eps = (X.eps || []).map(e => ({...e, full: pv(e.ep), hl: pv(e.ep + "#hl")}));
+  const med = a => { const v = a.filter(x => x != null).sort((p, q) => p - q); if (!v.length) return null;
+    const m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+  const mHl = med(eps.filter(e => e.group === "hl").map(e => e.hl));
+  const mFullHl = med(eps.filter(e => e.group === "hl").map(e => e.full));
+  const mCtl = med(eps.filter(e => e.group === "control").map(e => e.full));
+  const mFull = med(eps.map(e => e.full));
+  const dleft = Math.ceil((new Date(c.review_on + "T00:00:00+09:00") - new Date()) / 864e5);
+  const ratio = mHl != null && mFull ? mHl / mFull : null;
+  const k = (lab, val, sub) => `<div class="kpi"><div class="label">${lab}</div><div class="value" style="font-size:22px">${val}</div><div class="delta">${sub}</div></div>`;
+  let h = `<div class="kpis" style="margin-top:0;margin-bottom:12px">` +
+    k("하이라이트 조회 중앙값", fmt(mHl), `${eps.filter(e => e.hl != null).length}편 게시`) +
+    k("본편 조회 중앙값", fmt(mFull), `실험군 ${fmt(mFullHl)} · 대조군 ${fmt(mCtl)}`) +
+    k("하이라이트 ÷ 본편", ratio == null ? "—" : ratio.toFixed(1) + "배", "유지 기준 2배 이상") +
+    k("판정일", c.review_on, dleft > 0 ? `D-${dleft}` : "판정할 때") + `</div>`;
+  if (!eps.length) {
+    h += `<div class="muted">아직 비교할 편이 없음 — 3화(첫 68초 편)부터 짝수 화는 하이라이트, 홀수 화는 대조군.</div>`;
+  } else {
+    const full = css("--s-youtube");
+    const W = 1040, rowH = 34, L = 250, R = 70, H = eps.length * rowH + 10;
+    const vmax = Math.max(10, ...eps.map(e => Math.max(e.full || 0, e.hl || 0)));
+    const x = v => L + (v || 0) / vmax * (W - L - R);
+    let sv = `<div class="legend"><span><span class="sw" style="background:${full}"></span>본편 (약 1분)</span>
+      <span><span class="sw" style="background:${full};opacity:.45"></span>15초 하이라이트</span><span class="muted">대조군 = 하이라이트 없음</span></div>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="편별 본편과 하이라이트 유튜브 조회수">`;
+    eps.forEach((e, i) => {
+      const y0 = 5 + i * rowH;
+      sv += `<text x="0" y="${y0 + 18}" class="lbl">${esc(e.ep.replace("chizu-", ""))}</text><text x="52" y="${y0 + 18}">${e.group === "hl" ? "실험군" : "대조군"}</text>`;
+      const bar = (v, y, op) => v ? `<path d="M${L},${y} H${x(v) - 4} q4,0 4,4 V${y + 8} q0,4 -4,4 H${L} Z" fill="${full}" opacity="${op}"/><text x="${x(v) + 6}" y="${y + 10}">${fmt(v)}</text>` : "";
+      sv += bar(e.full, y0 + 2, 1) + (e.group === "hl" ? bar(e.hl, y0 + 16, .45) : "");
+      sv += `<rect class="eh" data-i="${i}" x="0" y="${y0}" width="${W}" height="${rowH}" fill="transparent"/>`;
+    });
+    sv += `</svg>`;
+    h += sv;
+  }
+  box.innerHTML = h;
+  box.querySelectorAll(".eh").forEach(r => {
+    r.addEventListener("mousemove", ev => {
+      const e = eps[+r.dataset.i];
+      showTip(ev, `<b>${esc(e.title)}</b><br>본편 ${fmt(e.full)}회` + (e.group === "hl" ? `<br>하이라이트 ${e.hl == null ? "게시 전" : fmt(e.hl) + "회"}` : `<br><span class="muted">대조군 (하이라이트 없음)</span>`));
+      r.setAttribute("fill", "color-mix(in srgb, var(--text-primary) 5%, transparent)");
+    });
+    r.addEventListener("mouseleave", () => { hideTip(); r.setAttribute("fill", "transparent"); });
+    r.addEventListener("click", () => { const e = eps[+r.dataset.i]; window.open(e.hl_url || e.full_url, "_blank"); });
+  });
+  document.getElementById("expnote").textContent = `${c.started} 시작 · 짝수 화만 하이라이트(하루 ${c.per_day}편 상한) · 판정 규칙: ${c.rule || ""} 판정 안 하면 ${c.until}에 자동 종료.`;
 })();
 
 // 수집 상태
