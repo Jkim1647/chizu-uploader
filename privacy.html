@@ -11,7 +11,7 @@
 <table>
 <tr><th>Service</th><th>Access</th><th>Why</th></tr>
 <tr><td>Pinterest API</td><td>boards:read, boards:write, pins:read, pins:write, user_accounts:read</td><td>Confirm the connected account, find or create the owner's board, create video Pins from the owner's own videos, and read basic numbers (such as views and saves) for those Pins</td></tr>
-<tr><td>YouTube Data API</td><td>youtube.upload, youtube.readonly</td><td>Upload the owner's videos, confirm the channel, and read its view, like, comment and subscriber counts</td></tr>
+<tr><td>YouTube Data API</td><td>youtube.upload, youtube.readonly, youtube.force-ssl</td><td>Upload the owner's videos, confirm the channel, read its view, like, comment and subscriber counts, and read and answer comments on the owner's own videos</td></tr>
 <tr><td>Facebook Page, Instagram, Threads, X, Bluesky, Dailymotion</td><td>Posting to and reading the owner's own accounts</td><td>Publish the owner's videos and read view, like, reply and follower counts</td></tr>
 <tr><td>TikTok (and, for some earlier posts, Instagram)</td><td>Through the service Zernio, which holds the connection</td><td>Same purpose</td></tr>
 </table>
@@ -24,7 +24,7 @@
 </ul>
 
 <h2>Other people's data</h2>
-<p>The app has no accounts for other people. It does not collect, store or sell personal information about viewers, followers or other Pinterest users. It keeps only total counts, not who viewed, saved, liked or followed. It does not save or repost other people's Pins. This website has no sign-up form.</p>
+<p>The app has no accounts for other people. It does not collect, store or sell personal information about viewers, followers or other Pinterest users. It keeps only total counts, not who viewed, saved, liked or followed. When someone comments on one of the owner's own videos, an AI assistant (Claude, by Anthropic) reads the comment to write a reply or to hide spam and abuse. The commenter's name and ID are not stored. The comment text is kept only until it has been handled; after that only the platform's comment number, a category such as “question”, our reply and, if the comment suggested one, a short topic idea in our own words are kept. It does not save or repost other people's Pins. This website has no sign-up form.</p>
 
 <h2>Sharing</h2>
 <p>Data from Pinterest, YouTube and the other services is not sold and is not used for advertising. Videos, captions and cover images are sent to the services listed above in order to be published. Some files pass through a file host (fal.ai) while a post is being created. Tokens are used only to connect to the service they belong to, and run only in the environments described above.</p>
@@ -46,7 +46,7 @@
 <h2>무엇에 접근하는가</h2>
 <ul>
 <li><strong>Pinterest API</strong> (boards:read, boards:write, pins:read, pins:write, user_accounts:read): 연결된 계정 확인, 운영자 보드 찾기·만들기, 직접 만든 영상으로 핀 만들기, 그 핀의 조회·저장 수 읽기</li>
-<li><strong>YouTube Data API</strong> (youtube.upload, youtube.readonly): 영상 업로드, 채널 확인, 조회·좋아요·댓글·구독자 수 읽기</li>
+<li><strong>YouTube Data API</strong> (youtube.upload, youtube.readonly, youtube.force-ssl): 영상 업로드, 채널 확인, 조회·좋아요·댓글·구독자 수 읽기, 운영자 영상에 달린 댓글 읽고 답하기</li>
 <li><strong>Facebook 페이지, Instagram, Threads, X, Bluesky, Dailymotion</strong>: 운영자 계정에 게시하고 조회·좋아요·답글·팔로워 수 읽기</li>
 <li><strong>TikTok (이전 글 일부는 Instagram 도)</strong>: 연결을 관리하는 외부 서비스 Zernio를 통해 같은 일을 함</li>
 </ul>
@@ -57,7 +57,7 @@
 <li><strong>합계 숫자</strong>: 운영자 글과 계정의 조회·좋아요·팔로워 수 등. <a href="dashboard/">공개 대시보드</a>에 보여 줍니다.</li>
 </ul>
 <h2>다른 사람의 정보</h2>
-<p>시청자, 팔로워, 다른 핀터레스트 사용자의 개인정보를 수집·저장·판매하지 않습니다. 합계 숫자만 보관하고 누가 보거나 저장했는지는 보관하지 않습니다. 다른 사람의 핀을 저장하거나 다시 올리지 않습니다.</p>
+<p>시청자, 팔로워, 다른 핀터레스트 사용자의 개인정보를 수집·저장·판매하지 않습니다. 합계 숫자만 보관하고 누가 보거나 저장했는지는 보관하지 않습니다. 운영자 영상에 댓글이 달리면 AI(Anthropic의 Claude)가 읽고 답글을 쓰거나 광고·욕설을 숨깁니다. 댓글을 쓴 사람의 이름과 아이디는 저장하지 않습니다. 댓글 원문은 처리할 때까지만 보관하고, 그 뒤에는 플랫폼의 댓글 번호, 분류(예: 질문), 우리 답글, 그리고 댓글에 소재 제안이 있었다면 우리 말로 줄인 한 줄만 남깁니다. 다른 사람의 핀을 저장하거나 다시 올리지 않습니다.</p>
 <h2>공유</h2>
 <p>각 서비스에서 받은 정보를 팔거나 광고에 쓰지 않습니다. 영상, 설명, 표지 이미지는 게시를 위해 위 서비스로 보내며, 일부 파일은 게시 중 파일 보관 서비스(fal.ai)를 거칩니다. 토큰은 해당 서비스에 연결할 때만, 위에 적은 환경에서만 씁니다.</p>
 <h2>철회</h2>
