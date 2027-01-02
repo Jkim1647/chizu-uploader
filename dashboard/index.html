@@ -977,7 +977,7 @@ $id("flow").innerHTML = [["유행 조사", "최근 14일 유행 + 지난 3년 �
   const cut = t => String(t).split(" (");
   let h = `<table><tr><th>방법</th><th>기준</th><th>받는 돈</th></tr>` + m.ways.map(w => { const [a, b] = cut(w.name); return `<tr><td>${esc(a)}${b ? `<div class="muted" style="font-size:12px">${esc(b.replace(/\)$/, ""))}</div>` : ""}</td><td>${w.views ? (w.cur_views >= w.views ? "<b>조회 기준 충족</b>" : `${f(w.cur_views)} / ${f(w.views)}회`) + `<div class="muted" style="font-size:12px">최근 ${w.days}일 · 초대제</div>` : w.followers == null ? "초대제" : cur != null && cur >= w.followers ? "<b>팔로워 기준 충족</b>" : f(w.followers) + "명"}</td><td style="white-space:normal">${esc(w.pays)}</td></tr>`; }).join("") + `</table>` +
     `<div class="note">${esc(m.intro || "")}</div><ul class="tight">${m.ways.map(w => `<li><b>${esc(cut(w.name)[0])}</b> ${esc(w.need)} · 한국: ${esc(w.korea)}</li>`).join("")}</ul><div class="note">인스타그램 공식 고객센터에서 확인 (${esc(m.checked || "")})</div><b style="display:block;margin-top:14px">수익이 막히는 경우</b><ul class="tight">${(m.risks || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>`;
-  const gifts = CH === "whatifchulsoo" ? '<div class="note"><b>철수 인스타 수익</b> · 2027년 1월 2일 확인 · 조회·팔로워 숫자는 채웠고, 인스타그램의 '충분한 인지도' 항목이 남았습니다(계정 개설 12월 25일). 1월 25일에 다시 확인합니다. 후원은 조회 예상 수익에 합산하지 않습니다.</div>' : "";
+  const gifts = CH === "whatifchulsoo" ? '<div class="note"><b>철수 인스타 수익</b> · 2027년 1월 2일 확인 · 조회·팔로워 숫자는 채웠고, 인스타그램의 “충분한 인지도” 항목이 남았습니다(계정 개설 12월 25일). 1월 25일에 다시 확인합니다. 후원은 조회 예상 수익에 합산하지 않습니다.</div>' : "";
   document.getElementById("igmoney").innerHTML = gifts + h;
 })();
 
